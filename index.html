@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Tax Calculator — Riley Moore Properties</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0f14;
+  --surface: #13181f;
+  --surface2: #1a2130;
+  --border: rgba(255,255,255,.07);
+  --border2: rgba(255,255,255,.13);
+  --text: #e8e4d8;
+  --text2: #8a8f99;
+  --text3: #4d5566;
+  --accent: #d4a64a;
+  --accent2: #e8c97a;
+  --green: #4caf87;
+  --red: #e05a5a;
+  --blue: #5b9bd5;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+[data-theme="light"] {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --surface2: #f0ece2;
+  --border: rgba(0,0,0,.08);
+  --border2: rgba(0,0,0,.15);
+  --text: #1a1612;
+  --text2: #6b6860;
+  --text3: #b0ada5;
+  --accent: #b8861a;
+  --accent2: #9a6e10;
+  --green: #2d8a60;
+  --red: #c23c3c;
+  --blue: #2d6fad;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mono { font-family: 'DM Mono', monospace; }
+
+/* ── Header ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-dot {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.brand-name { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.brand-sub { font-size: 12px; color: var(--text2); margin-left: 8px; font-weight: 400; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.btn {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: var(--surface2); border-color: var(--border2); }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #0c0f14; }
+.btn-accent:hover { background: var(--accent2); border-color: var(--accent2); }
+[data-theme="light"] .btn-accent { color: #fff; }
+
+/* ── Layout ── */
+.app { display: grid; grid-template-columns: 420px 1fr; min-height: calc(100vh - 60px); }
+.panel-left {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  height: calc(100vh - 60px);
+  position: sticky;
+  top: 60px;
+}
+.panel-right { padding: 2rem; overflow-y: auto; }
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  background: var(--surface);
+  position: sticky;
+  top: 60px;
+  z-index: 50;
+}
+.tab {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 14px 12px;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  margin-bottom: -1px;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Input sections ── */
+.section {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.section-icon {
+  width: 22px; height: 22px;
+  border-radius: 5px;
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.field { margin-bottom: .75rem; }
+.field:last-child { margin-bottom: 0; }
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.field-label { font-size: 13px; color: var(--text); flex: 1; }
+.field-hint { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: border-color .15s;
+}
+.input-wrap:focus-within { border-color: var(--accent); }
+.input-prefix, .input-suffix {
+  padding: 0 8px;
+  background: var(--surface2);
+  color: var(--text3);
+  font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  height: 34px;
+  display: flex; align-items: center;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+.input-suffix { border-right: none; border-left: 1px solid var(--border); }
+input[type=number], input[type=text] {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  width: 110px;
+  padding: 0 8px;
+  height: 34px;
+  border: none;
+  background: var(--surface);
+  color: var(--text);
+  text-align: right;
+  outline: none;
+  -moz-appearance: textfield;
+}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+input[type=text] { text-align: left; width: 200px; }
+select {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  padding: 0 8px;
+  height: 34px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+}
+select:focus { border-color: var(--accent); }
+
+/* ── Right panel ── */
+.results-header {
+  margin-bottom: 1.5rem;
+}
+.results-header h2 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.results-header p { font-size: 13px; color: var(--text2); }
+
+/* ── Metric cards ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  transition: border-color .2s;
+}
+.metric-card:hover { border-color: var(--border2); }
+.metric-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.metric-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.metric-sub { font-size: 11px; color: var(--text3); }
+.metric-card.highlight {
+  background: var(--surface2);
+  border-color: var(--accent);
+  border-width: 1px;
+}
+.green-val { color: var(--green); }
+.red-val { color: var(--red); }
+.accent-val { color: var(--accent); }
+
+/* ── Schedule E table ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.card-header {
+  padding: .9rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; }
+.card-body { padding: 1.25rem; }
+.sch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.sch-row:last-child { border-bottom: none; }
+.sch-row.subtotal { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--border2); }
+.sch-row.total {
+  font-weight: 600;
+  font-size: 15px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px solid var(--border2);
+  border-bottom: none;
+}
+.sch-label { color: var(--text2); }
+.sch-value { font-family: 'DM Mono', monospace; color: var(--text); }
+.sch-value.deduct { color: var(--text3); }
+
+/* ── Cash Flow vs Taxable ── */
+.comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.25rem; }
+.comp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+.comp-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.comp-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; }
+.comp-row .cl { color: var(--text2); }
+.comp-row .cr { font-family: 'DM Mono', monospace; }
+.comp-total { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border2); }
+.comp-total .cr { font-family: 'DM Mono', monospace; }
+
+/* ── MAGI bar ── */
+.magi-bar-wrap { margin-bottom: 1.25rem; }
+.magi-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.magi-track {
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: visible;
+  position: relative;
+  margin-bottom: 10px;
+}
+.magi-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--green), var(--accent), var(--red));
+  transition: width .4s;
+}
+.magi-marker {
+  position: absolute;
+  top: -3px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  transform: translateX(-50%);
+  transition: left .4s;
+}
+.magi-caption { font-size: 12px; color: var(--text2); }
+
+/* ── Projection chart ── */
+.chart-wrap { position: relative; width: 100%; height: 280px; }
+
+/* ── Depreciation table ── */
+.dep-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+.dep-table th {
+  text-align: left; padding: 8px 10px;
+  background: var(--surface2);
+  color: var(--text2);
+  font-weight: 500;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.dep-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); font-family: 'DM Mono', monospace; }
+.dep-table tr:last-child td { border-bottom: none; }
+.dep-table tr.highlight-row td { background: var(--surface2); color: var(--accent); }
+.dep-table-wrap { max-height: 400px; overflow-y: auto; }
+
+/* ── Alert banner ── */
+.alert {
+  padding: .875rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 1.25rem;
+  border-left: 3px solid;
+  line-height: 1.6;
+}
+.alert-info { background: rgba(91,155,213,.1); border-color: var(--blue); color: var(--text); }
+.alert-warn { background: rgba(212,166,74,.1); border-color: var(--accent); color: var(--text); }
+.alert-good { background: rgba(76,175,135,.1); border-color: var(--green); color: var(--text); }
+.alert strong { font-weight: 600; }
+
+/* ── Footer ── */
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text3);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .panel-left { position: static; height: auto; }
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+  .comparison-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .metrics-grid { grid-template-columns: 1fr; }
+  header { padding: 0 1rem; }
+  .panel-right { padding: 1rem; }
+  .brand-sub { display: none; }
+}
+
+/* ── Print ── */
+@media print {
+  header, .tabs, .panel-left, .header-actions { display: none !important; }
+  .app { grid-template-columns: 1fr; }
+  .panel-right { padding: 0; }
+  .card, .metric-card { break-inside: avoid; }
+}
+
+/* ── Animations ── */
+.fade-in { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.value-flash { animation: flash .4s ease; }
+@keyframes flash { 0% { opacity: 1; } 30% { opacity: .3; } 100% { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Riley Moore Properties</span>
+    <span class="brand-sub">2026 Rental Tax Calculator</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="toggleTheme()" id="theme-btn">☀ Light</button>
+    <button class="btn" onclick="saveState()">↓ Save</button>
+    <button class="btn" onclick="loadState()">↑ Load</button>
+    <button class="btn btn-accent" onclick="window.print()">⎙ Print / PDF</button>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- ── Left Panel: Inputs ── -->
+  <div class="panel-left">
+
+    <!-- Property -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">⌂</div>
+        <div class="section-title">Property</div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Property name</div></div>
+          <div class="input-wrap"><input type="text" id="propName" value="12008 Englewood" style="width:200px;text-align:left"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Tax year</div></div>
+          <select id="taxYear" onchange="calc()">
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Filing status</div></div>
+          <select id="filingStatus" onchange="calc()">
+            <option value="single">Single</option>
+            <option value="mfj" selected>Married filing jointly</option>
+            <option value="mfs">Married filing separately</option>
+            <option value="hoh">Head of household</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Income -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">$</div>
+        <div class="section-title">Rental Income</div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Monthly rent</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="rent" value="1550" min="0" step="25"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Months rented</div>
+            <div class="field-hint">Closed Apr 1 → 9 months for 2026</div>
+          </div>
+          <div class="input-wrap"><input type="number" id="months" value="9" min="1" max="12" step="1"><div class="input-suffix">mo</div></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Vacancy days</div>
+            <div class="field-hint">Days unit was vacant / between tenants</div>
+          </div>
+          <div class="input-wrap"><input type="number" id="vacancy" value="0" min="0" step="1"><div class="input-suffix">days</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Purchase / Depreciation -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">◈</div>
+        <div class="section-title">Purchase & Depreciation</div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Purchase price</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="price" value="0" min="0" step="1000"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Land value</div>
+            <div class="field-hint">Check Lubbock CAD; typically 15–25%</div>
+          </div>
+          <div class="input-wrap"><input type="number" id="land" value="20" min="0" max="60" step="1"><div class="input-suffix">%</div></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Closing costs (capitalized)</div>
+            <div class="field-hint">Title, legal, recording fees — add to basis</div>
+          </div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="closingCosts" value="0" min="0" step="100"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Expenses -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">½</div>
+        <div class="section-title">Shared Expenses (full duplex → 50% to Unit B)</div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Mortgage interest</div>
+            <div class="field-hint">Annual total from Form 1098 (Texas Tech FCU)</div>
+          </div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="interest" value="0" min="0" step="100"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Property taxes (annual)</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="ptax" value="0" min="0" step="100"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Homeowner's insurance</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="insurance" value="0" min="0" step="50"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">HOA / other shared</div>
+          </div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="hoa" value="0" min="0" step="25"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Direct Expenses -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">✦</div>
+        <div class="section-title">Unit B Direct Expenses</div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Repairs & maintenance</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="repairs" value="0" min="0" step="25"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Property management</div>
+            <div class="field-hint">ThriveLBK or future mgmt fees</div>
+          </div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="mgmt" value="0" min="0" step="25"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Advertising / tenant screening</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="advertising" value="0" min="0" step="10"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Legal / professional fees</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="legal" value="0" min="0" step="25"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div><div class="field-label">Other direct expenses</div></div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="other" value="0" min="0" step="25"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mortgage (cash flow) -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">⊙</div>
+        <div class="section-title">Mortgage (for cash flow only)</div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Monthly P&I payment</div>
+            <div class="field-hint">Full duplex payment (principal + interest)</div>
+          </div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="mortgage" value="0" min="0" step="25"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tax Settings -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-icon">%</div>
+        <div class="section-title">Tax Settings</div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Federal marginal rate</div>
+            <div class="field-hint">22–24% is typical for software engineers</div>
+          </div>
+          <div class="input-wrap"><input type="number" id="rate" value="22" min="10" max="37" step="1"><div class="input-suffix">%</div></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Estimated MAGI</div>
+            <div class="field-hint">Modified adjusted gross income (both spouses)</div>
+          </div>
+          <div class="input-wrap"><div class="input-prefix">$</div><input type="number" id="magi" value="120000" min="0" step="5000"></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <div class="field-label">Annual rent growth (projections)</div>
+          </div>
+          <div class="input-wrap"><input type="number" id="rentGrowth" value="3" min="0" max="15" step="0.5"><div class="input-suffix">%</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end panel-left -->
+
+  <!-- ── Right Panel: Results ── -->
+  <div class="panel-right">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('summary', this)">Summary</button>
+      <button class="tab" onclick="showTab('schedule', this)">Schedule E</button>
+      <button class="tab" onclick="showTab('cashflow', this)">Cash Flow</button>
+      <button class="tab" onclick="showTab('projection', this)">5-Year Projection</button>
+      <button class="tab" onclick="showTab('depreciation', this)">Depreciation</button>
+    </div>
+
+    <!-- ── SUMMARY TAB ── -->
+    <div id="tab-summary" class="tab-panel active" style="padding-top:1.5rem">
+      <div class="results-header">
+        <h2 id="sum-propname">Unit B — Rental Tax Summary</h2>
+        <p id="sum-subtitle" style="color:var(--text2);font-size:13px;margin-top:4px"></p>
+      </div>
+
+      <div id="summary-alert" class="alert alert-info" style="display:none"></div>
+
+      <div class="metrics-grid" id="metrics-grid"></div>
+
+      <div id="magi-section" class="card">
+        <div class="card-header"><span class="card-title">Passive Loss Allowance — MAGI Phase-out</span></div>
+        <div class="card-body">
+          <div class="magi-bar-wrap">
+            <div class="magi-labels">
+              <span>$0</span><span>$100K — Full allowance</span><span>$150K — No allowance</span>
+            </div>
+            <div class="magi-track">
+              <div class="magi-fill" id="magi-fill" style="width:0%"></div>
+              <div class="magi-marker" id="magi-marker" style="left:0%"></div>
+            </div>
+          </div>
+          <p class="magi-caption" id="magi-caption"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Key Reminders</span></div>
+        <div class="card-body">
+          <div class="alert alert-info" style="margin-bottom:.75rem"><strong>No Texas state income tax.</strong> Your rental income is taxed at the federal level only.</div>
+          <div class="alert alert-warn" style="margin-bottom:.75rem"><strong>CPA recommended for year one.</strong> Depreciation basis and method established now carries forward 27.5 years — worth getting right.</div>
+          <div class="alert alert-good"><strong>Owner-occupancy:</strong> During your first loan year, maintain the property as your primary residence per your loan terms (Texas Tech FCU).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCHEDULE E TAB ── -->
+    <div id="tab-schedule" class="tab-panel" style="padding-top:1.5rem">
+      <div class="results-header">
+        <h2>Schedule E — Supplemental Income</h2>
+        <p style="color:var(--text2);font-size:13px;margin-top:4px">Part I — Income or Loss from Rental Real Estate</p>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Income</span></div>
+        <div class="card-body" id="sch-income"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Expenses</span></div>
+        <div class="card-body" id="sch-expenses"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Net Income / (Loss)</span></div>
+        <div class="card-body" id="sch-net"></div>
+      </div>
+    </div>
+
+    <!-- ── CASH FLOW TAB ── -->
+    <div id="tab-cashflow" class="tab-panel" style="padding-top:1.5rem">
+      <div class="results-header">
+        <h2>Cash Flow Analysis</h2>
+        <p style="color:var(--text2);font-size:13px;margin-top:4px">Actual cash in/out vs. taxable income — they differ due to depreciation and principal payments</p>
+      </div>
+      <div class="comparison-grid">
+        <div class="comp-card">
+          <div class="comp-title">Actual Cash Flow (Unit B share)</div>
+          <div id="cf-actual"></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-title">Taxable Income (Schedule E)</div>
+          <div id="cf-taxable"></div>
+        </div>
+      </div>
+      <div id="cf-alert" class="alert alert-good"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Why These Numbers Differ</span></div>
+        <div class="card-body">
+          <div class="alert alert-info" style="margin-bottom:.75rem"><strong>Depreciation</strong> is a non-cash deduction — it reduces your taxable income without reducing your bank account. This is one of the most powerful tax benefits of real estate ownership.</div>
+          <div class="alert alert-warn"><strong>Mortgage principal</strong> is a cash outflow but is NOT deductible. Only the interest portion reduces your taxable income. The principal builds your equity.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 5-YEAR PROJECTION TAB ── -->
+    <div id="tab-projection" class="tab-panel" style="padding-top:1.5rem">
+      <div class="results-header">
+        <h2>5-Year Projection</h2>
+        <p style="color:var(--text2);font-size:13px;margin-top:4px">Assumes rent grows at your specified rate; expenses grow at 2.5% annually</p>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Net Rental Income / (Loss) by Year</span></div>
+        <div class="card-body">
+          <div class="chart-wrap"><canvas id="projectionChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Year-by-Year Breakdown</span></div>
+        <div class="card-body" id="proj-table"></div>
+      </div>
+    </div>
+
+    <!-- ── DEPRECIATION TAB ── -->
+    <div id="tab-depreciation" class="tab-panel" style="padding-top:1.5rem">
+      <div class="results-header">
+        <h2>Depreciation Schedule</h2>
+        <p style="color:var(--text2);font-size:13px;margin-top:4px">27.5-year straight-line — MACRS residential rental property (Unit B share)</p>
+      </div>
+      <div class="metrics-grid" style="grid-template-columns:1fr 1fr 1fr" id="dep-metrics"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Annual Depreciation by Year</span><span style="font-size:11px;color:var(--text3)">First & last years prorated</span></div>
+        <div class="dep-table-wrap">
+          <table class="dep-table">
+            <thead><tr><th>Year</th><th>Annual Deduction</th><th>Cumulative</th><th>Remaining Basis</th></tr></thead>
+            <tbody id="dep-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end panel-right -->
+</div>
+
+<footer>
+  Riley Moore Properties · Lubbock, TX · For estimation purposes only — consult a CPA for filing.
+  <br>Texas has no state income tax. Federal rental income taxed per Schedule E (Form 1040).
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── Helpers ──
+const $ = id => document.getElementById(id);
+const g = id => parseFloat($(id).value) || 0;
+const fmt = (n, dec=0) => {
+  if (n === 0) return '$0';
+  const abs = Math.abs(n);
+  const str = abs.toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+  return (n < 0 ? '-$' : '$') + str;
+};
+const pct = n => (n*100).toFixed(1) + '%';
+
+let projChart = null;
+
+// ── Tab switching ──
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  $('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  calc();
+}
+
+// ── Theme ──
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  $('theme-btn').textContent = isDark ? '☾ Dark' : '☀ Light';
+  calc();
+}
+
+// ── Save / Load ──
+function saveState() {
+  const ids = ['propName','taxYear','filingStatus','rent','months','vacancy','price','land','closingCosts','interest','ptax','insurance','hoa','repairs','mgmt','advertising','legal','other','mortgage','rate','magi','rentGrowth'];
+  const data = {};
+  ids.forEach(id => { data[id] = $(id).value; });
+  localStorage.setItem('rmp_calc', JSON.stringify(data));
+  alert('Saved! Your inputs will load next time.');
+}
+function loadState() {
+  const raw = localStorage.getItem('rmp_calc');
+  if (!raw) { alert('No saved data found.'); return; }
+  const data = JSON.parse(raw);
+  Object.entries(data).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
+  calc();
+}
+
+// ── MAGI passive loss ──
+function magiAllowance(magi, netLoss) {
+  if (netLoss >= 0) return 0;
+  const loss = Math.abs(netLoss);
+  if (magi <= 100000) return Math.min(loss, 25000);
+  if (magi >= 150000) return 0;
+  const phase = (magi - 100000) / 50000;
+  return Math.min(loss, 25000 * (1 - phase));
+}
+
+// ── Main calc ──
+function calc() {
+  const rent = g('rent');
+  const months = Math.max(1, Math.min(12, g('months')));
+  const vacancy = g('vacancy');
+  const price = g('price');
+  const landPct = g('land') / 100;
+  const closingCosts = g('closingCosts');
+  const interest = g('interest');
+  const ptax = g('ptax');
+  const insurance = g('insurance');
+  const hoa = g('hoa');
+  const repairs = g('repairs');
+  const mgmt = g('mgmt');
+  const advertising = g('advertising');
+  const legal = g('legal');
+  const other = g('other');
+  const mortgagePI = g('mortgage');
+  const rate = g('rate') / 100;
+  const magi = g('magi');
+  const rentGrowth = g('rentGrowth') / 100;
+
+  // Income
+  const vacancyLoss = (rent / 30) * vacancy;
+  const grossIncome = (rent * months) - vacancyLoss;
+
+  // Depreciation basis
+  const depBasis = (price * (1 - landPct) + closingCosts) * 0.5; // 50% for Unit B
+  const fullYearDep = depBasis / 27.5;
+  const depreciation = fullYearDep * (months / 12);
+
+  // Shared expenses (50% to Unit B, prorated for months rented)
+  const monthFraction = months / 12;
+  const sharedInterest = interest * 0.5 * monthFraction;
+  const sharedPtax = ptax * 0.5 * monthFraction;
+  const sharedInsurance = insurance * 0.5 * monthFraction;
+  const sharedHoa = hoa * 0.5 * monthFraction;
+  const totalShared = sharedInterest + sharedPtax + sharedInsurance + sharedHoa;
+
+  // Direct expenses
+  const totalDirect = repairs + mgmt + advertising + legal + other;
+  const totalDeduct = totalShared + totalDirect + depreciation;
+
+  const netIncome = grossIncome - totalDeduct;
+  const taxImpact = netIncome * rate;
+  const allowance = magiAllowance(magi, netIncome);
+  const effectiveNet = netIncome < 0 ? netIncome + allowance : netIncome;
+  const effectiveTax = effectiveNet * rate;
+
+  // Cash flow (Unit B share of mortgage = 50%)
+  const mortgageShare = mortgagePI * 0.5 * months;
+  const cashIncome = grossIncome;
+  const cashExpenses = totalDirect + (interest * 0.5 * monthFraction) + (ptax * 0.5 * monthFraction) + (insurance * 0.5 * monthFraction) + (hoa * 0.5 * monthFraction) + mortgageShare;
+  const cashFlow = cashIncome - cashExpenses;
+
+  // ── Update property name ──
+  $('sum-propname').textContent = $('propName').value || 'Unit B — Rental Tax Summary';
+  $('sum-subtitle').textContent = `Tax Year ${g('taxYear') || 2026} · ${months} months rented · Texas (no state income tax)`;
+
+  // ── Summary metrics ──
+  $('metrics-grid').innerHTML = `
+    <div class="metric-card"><div class="metric-label">Gross rental income</div><div class="metric-value mono">${fmt(grossIncome)}</div><div class="metric-sub">${months} mo × $${rent.toLocaleString()}${vacancy > 0 ? ' − ' + fmt(vacancyLoss) + ' vacancy' : ''}</div></div>
+    <div class="metric-card"><div class="metric-label">Total deductions</div><div class="metric-value mono">${fmt(totalDeduct)}</div><div class="metric-sub">Incl. ${fmt(depreciation)} depreciation</div></div>
+    <div class="metric-card highlight"><div class="metric-label">${netIncome < 0 ? 'Net rental loss' : 'Net rental income'}</div><div class="metric-value mono ${netIncome < 0 ? 'green-val' : 'red-val'}">${fmt(Math.abs(netIncome))}</div><div class="metric-sub">Schedule E line 26</div></div>
+    <div class="metric-card"><div class="metric-label">Est. federal tax impact</div><div class="metric-value mono ${taxImpact < 0 ? 'green-val' : 'red-val'}">${taxImpact < 0 ? '-' : '+'}${fmt(Math.abs(effectiveTax))}</div><div class="metric-sub">${(rate*100).toFixed(0)}% rate · $0 state tax</div></div>
+    <div class="metric-card"><div class="metric-label">Annual depreciation</div><div class="metric-value mono accent-val">${fmt(fullYearDep)}</div><div class="metric-sub">27.5 yr straight-line</div></div>
+    <div class="metric-card"><div class="metric-label">Passive loss allowed</div><div class="metric-value mono ${allowance > 0 ? 'green-val' : ''}">${fmt(allowance)}</div><div class="metric-sub">Based on $${magi.toLocaleString()} MAGI</div></div>
+  `;
+
+  // ── Summary alert ──
+  const alertEl = $('summary-alert');
+  if (netIncome < 0 && allowance > 0) {
+    alertEl.style.display = 'block';
+    alertEl.className = 'alert alert-good';
+    alertEl.innerHTML = `<strong>Good news:</strong> Your ${fmt(Math.abs(netIncome))} paper rental loss is ${allowance >= Math.abs(netIncome) ? 'fully' : 'partially'} deductible against your ordinary income based on your MAGI. This could reduce your overall tax bill by <strong>${fmt(Math.abs(effectiveTax))}</strong>.`;
+  } else if (netIncome < 0 && allowance === 0) {
+    alertEl.style.display = 'block';
+    alertEl.className = 'alert alert-warn';
+    alertEl.innerHTML = `<strong>Passive activity rule:</strong> Your MAGI of $${magi.toLocaleString()} exceeds $150K, so the rental loss carries forward to future years rather than offsetting current income.`;
+  } else {
+    alertEl.style.display = 'none';
+  }
+
+  // ── MAGI bar ──
+  const magiPct = Math.min(magi / 150000, 1) * 100;
+  $('magi-fill').style.width = magiPct + '%';
+  $('magi-marker').style.left = magiPct + '%';
+  if (magi <= 100000) {
+    $('magi-caption').textContent = `Your MAGI of $${magi.toLocaleString()} is below $100K — you can deduct up to $25,000 in rental losses against ordinary income.`;
+  } else if (magi < 150000) {
+    const remaining = 25000 * (1 - (magi - 100000) / 50000);
+    $('magi-caption').textContent = `Your MAGI of $${magi.toLocaleString()} is in the phase-out range. You can deduct up to ${fmt(remaining)} in rental losses (reduced from $25,000).`;
+  } else {
+    $('magi-caption').textContent = `Your MAGI of $${magi.toLocaleString()} exceeds $150K. Rental losses are suspended and carry forward to future years.`;
+  }
+
+  // ── Schedule E ──
+  $('sch-income').innerHTML = `
+    <div class="sch-row"><span class="sch-label">Gross rents received</span><span class="sch-value">${fmt(grossIncome)}</span></div>
+    ${vacancy > 0 ? `<div class="sch-row"><span class="sch-label">Less: Vacancy / lost rent</span><span class="sch-value deduct">(${fmt(vacancyLoss)})</span></div>` : ''}
+  `;
+  $('sch-expenses').innerHTML = `
+    <div class="sch-row"><span class="sch-label">Mortgage interest (50% share)</span><span class="sch-value deduct">(${fmt(sharedInterest)})</span></div>
+    <div class="sch-row"><span class="sch-label">Property taxes (50% share)</span><span class="sch-value deduct">(${fmt(sharedPtax)})</span></div>
+    <div class="sch-row"><span class="sch-label">Insurance (50% share)</span><span class="sch-value deduct">(${fmt(sharedInsurance)})</span></div>
+    ${sharedHoa > 0 ? `<div class="sch-row"><span class="sch-label">HOA / other shared (50%)</span><span class="sch-value deduct">(${fmt(sharedHoa)})</span></div>` : ''}
+    ${repairs > 0 ? `<div class="sch-row"><span class="sch-label">Repairs & maintenance</span><span class="sch-value deduct">(${fmt(repairs)})</span></div>` : ''}
+    ${mgmt > 0 ? `<div class="sch-row"><span class="sch-label">Property management</span><span class="sch-value deduct">(${fmt(mgmt)})</span></div>` : ''}
+    ${advertising > 0 ? `<div class="sch-row"><span class="sch-label">Advertising</span><span class="sch-value deduct">(${fmt(advertising)})</span></div>` : ''}
+    ${legal > 0 ? `<div class="sch-row"><span class="sch-label">Legal / professional</span><span class="sch-value deduct">(${fmt(legal)})</span></div>` : ''}
+    ${other > 0 ? `<div class="sch-row"><span class="sch-label">Other expenses</span><span class="sch-value deduct">(${fmt(other)})</span></div>` : ''}
+    <div class="sch-row"><span class="sch-label">Depreciation (27.5-yr MACRS)</span><span class="sch-value deduct">(${fmt(depreciation)})</span></div>
+    <div class="sch-row subtotal"><span class="sch-label"><strong>Total expenses</strong></span><span class="sch-value"><strong>(${fmt(totalDeduct)})</strong></span></div>
+  `;
+  $('sch-net').innerHTML = `
+    <div class="sch-row total">
+      <span class="sch-label">${netIncome < 0 ? 'Net rental loss' : 'Net rental income'}</span>
+      <span class="sch-value ${netIncome < 0 ? 'green-val' : 'red-val'}">${netIncome < 0 ? '(' : ''}${fmt(Math.abs(netIncome))}${netIncome < 0 ? ')' : ''}</span>
+    </div>
+    <div class="sch-row"><span class="sch-label">Passive loss allowed (MAGI-adjusted)</span><span class="sch-value green-val">${fmt(allowance)}</span></div>
+    <div class="sch-row total"><span class="sch-label">Net impact on taxable income</span><span class="sch-value ${effectiveNet < 0 ? 'green-val' : 'red-val'}">${fmt(effectiveNet)}</span></div>
+    <div class="sch-row total"><span class="sch-label">Estimated federal tax impact @ ${(rate*100).toFixed(0)}%</span><span class="sch-value ${effectiveTax < 0 ? 'green-val' : 'red-val'}">${effectiveTax < 0 ? '-' : '+'}${fmt(Math.abs(effectiveTax))}</span></div>
+  `;
+
+  // ── Cash Flow ──
+  $('cf-actual').innerHTML = `
+    <div class="comp-row"><span class="cl">Rental income</span><span class="cr">${fmt(grossIncome)}</span></div>
+    <div class="comp-row"><span class="cl">Operating expenses</span><span class="cr">(${fmt(totalDirect + totalShared)})</span></div>
+    ${mortgagePI > 0 ? `<div class="comp-row"><span class="cl">Mortgage P&I (50%)</span><span class="cr">(${fmt(mortgageShare)})</span></div>` : ''}
+    <div class="comp-total"><span class="cl">Net cash flow</span><span class="cr ${cashFlow >= 0 ? 'green-val' : 'red-val'}">${fmt(cashFlow)}</span></div>
+  `;
+  $('cf-taxable').innerHTML = `
+    <div class="comp-row"><span class="cl">Rental income</span><span class="cr">${fmt(grossIncome)}</span></div>
+    <div class="comp-row"><span class="cl">Operating expenses</span><span class="cr">(${fmt(totalDirect + totalShared)})</span></div>
+    <div class="comp-row"><span class="cl">Depreciation (non-cash)</span><span class="cr">(${fmt(depreciation)})</span></div>
+    <div class="comp-total"><span class="cl">Taxable income</span><span class="cr ${netIncome <= 0 ? 'green-val' : 'red-val'}">${fmt(netIncome)}</span></div>
+  `;
+  const cfDiff = cashFlow - netIncome;
+  $('cf-alert').innerHTML = `<strong>Key insight:</strong> Depreciation adds ${fmt(depreciation)} of non-cash deductions, making your taxable income ${fmt(cfDiff)} ${cfDiff > 0 ? 'lower' : 'higher'} than your actual cash flow. ${depBasis === 0 ? 'Enter your purchase price to see this benefit.' : 'This is a significant tax advantage of owning rental property.'}`;
+
+  // ── Projection ──
+  buildProjection(netIncome, grossIncome, totalDeduct, depreciation, rate, rentGrowth, magi);
+
+  // ── Depreciation schedule ──
+  buildDepSchedule(depBasis, months);
+}
+
+function buildProjection(baseNet, baseIncome, baseDeduct, baseDep, rate, growth, magi) {
+  const startYear = parseInt($('taxYear').value) || 2026;
+  const years = [];
+  const incomes = [];
+  const deductions = [];
+  const nets = [];
+  const taxes = [];
+
+  for (let i = 0; i < 6; i++) {
+    const yr = startYear + i;
+    const growthFactor = Math.pow(1 + growth, i);
+    const expGrowth = Math.pow(1.025, i);
+    const income = i === 0 ? baseIncome : baseIncome * growthFactor * (12 / (g('months') || 9));
+    const nonDepDeduct = (baseDeduct - baseDep) * expGrowth;
+    const dep = baseDep / (g('months') / 12 || 1); // full year dep for year 2+
+    const fullDep = i === 0 ? baseDep : dep;
+    const deduct = nonDepDeduct + fullDep;
+    const net = income - deduct;
+    const allow = magiAllowance(magi, net);
+    const effNet = net < 0 ? net + allow : net;
+    const tax = effNet * rate;
+
+    years.push(yr);
+    incomes.push(Math.round(income));
+    deductions.push(Math.round(deduct));
+    nets.push(Math.round(net));
+    taxes.push(Math.round(tax));
+  }
+
+  // Chart
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.06)';
+  const textColor = isDark ? '#8a8f99' : '#6b6860';
+
+  if (projChart) projChart.destroy();
+  projChart = new Chart($('projectionChart'), {
+    type: 'bar',
+    data: {
+      labels: years,
+      datasets: [
+        { label: 'Gross Income', data: incomes, backgroundColor: 'rgba(91,155,213,.25)', borderColor: '#5b9bd5', borderWidth: 1.5, borderRadius: 4 },
+        { label: 'Total Deductions', data: deductions.map(d => -d), backgroundColor: 'rgba(212,166,74,.2)', borderColor: '#d4a64a', borderWidth: 1.5, borderRadius: 4 },
+        { label: 'Net Income/(Loss)', data: nets, backgroundColor: nets.map(n => n < 0 ? 'rgba(76,175,135,.3)' : 'rgba(224,90,90,.3)'), borderColor: nets.map(n => n < 0 ? '#4caf87' : '#e05a5a'), borderWidth: 2, borderRadius: 4, type: 'line', tension: .4, pointRadius: 5, pointBackgroundColor: nets.map(n => n < 0 ? '#4caf87' : '#e05a5a') }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: "'DM Mono'" } } },
+        y: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: "'DM Mono'" }, callback: v => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString() } }
+      }
+    }
+  });
+
+  // Table
+  let html = '';
+  years.forEach((yr, i) => {
+    html += `<div class="sch-row ${i===0?'highlight-row':''}">
+      <span class="sch-label">${yr}${i===0?' <span style="font-size:10px;color:var(--accent)">(current)</span>':''}</span>
+      <span class="sch-value" style="display:flex;gap:2rem">
+        <span style="color:var(--blue)">${fmt(incomes[i])}</span>
+        <span style="color:var(--text3)">(${fmt(deductions[i])})</span>
+        <span class="${nets[i]<0?'green-val':'red-val'}">${fmt(nets[i])}</span>
+        <span class="${taxes[i]<0?'green-val':'red-val'}">${taxes[i]<0?'-':'+'}${fmt(Math.abs(taxes[i]))}</span>
+      </span>
+    </div>`;
+  });
+  $('proj-table').innerHTML = `
+    <div class="sch-row" style="font-size:11px;color:var(--text3)">
+      <span>Year</span>
+      <span style="display:flex;gap:2rem"><span>Income</span><span>Deductions</span><span>Net</span><span>Tax Impact</span></span>
+    </div>
+  ` + html;
+}
+
+function buildDepSchedule(depBasis, firstMonths) {
+  if (depBasis === 0) {
+    $('dep-tbody').innerHTML = '<tr><td colspan="4" style="color:var(--text3);text-align:center;padding:1rem">Enter purchase price to see depreciation schedule</td></tr>';
+    $('dep-metrics').innerHTML = '';
+    return;
+  }
+
+  const fullYearDep = depBasis / 27.5;
+  const year1Dep = fullYearDep * (firstMonths / 12);
+  const totalDep = year1Dep + (fullYearDep * 26) + (fullYearDep * ((12 - firstMonths) / 12));
+
+  $('dep-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">Depreciable basis</div><div class="metric-value mono accent-val">${fmt(depBasis)}</div><div class="metric-sub">Building portion (Unit B share)</div></div>
+    <div class="metric-card"><div class="metric-label">Annual deduction</div><div class="metric-value mono">${fmt(fullYearDep)}</div><div class="metric-sub">Full year (years 2–27)</div></div>
+    <div class="metric-card"><div class="metric-label">Year 1 deduction</div><div class="metric-value mono">${fmt(year1Dep)}</div><div class="metric-sub">${firstMonths} months prorated</div></div>
+  `;
+
+  const startYear = parseInt($('taxYear').value) || 2026;
+  let cumulative = 0;
+  let html = '';
+  for (let i = 1; i <= 29; i++) {
+    let dep;
+    if (i === 1) dep = year1Dep;
+    else if (i === 29) dep = fullYearDep * ((12 - firstMonths) / 12);
+    else dep = fullYearDep;
+    cumulative += dep;
+    const remaining = Math.max(0, depBasis - cumulative);
+    const yr = startYear + i - 1;
+    const isCurrent = i === 1;
+    html += `<tr ${isCurrent ? 'class="highlight-row"' : ''}>
+      <td>${yr}${isCurrent ? ' ★' : ''}</td>
+      <td>${fmt(dep)}</td>
+      <td>${fmt(cumulative)}</td>
+      <td>${fmt(remaining)}</td>
+    </tr>`;
+  }
+  $('dep-tbody').innerHTML = html;
+}
+
+// ── Init ──
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+
+// Load saved state if present
+const saved = localStorage.getItem('rmp_calc');
+if (saved) {
+  try {
+    const data = JSON.parse(saved);
+    Object.entries(data).forEach(([id, val]) => { if ($(id)) $(id).value = val; });
+  } catch(e) {}
+}
+
+calc();
+</script>
+</body>
+</html>
